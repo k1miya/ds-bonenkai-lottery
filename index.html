@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>デジタルスフィア忘年会 抽選アプリ</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .banner {
+      display: none;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #dcfce7;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+    .banner.show { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stage {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--card-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .prize-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      margin-bottom: 10px;
+    }
+    .winner-name {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      min-height: 3.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .winner-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      flex: 1 1 200px;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .rules {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .rules strong { color: #e2e8f0; }
+    h2 {
+      font-size: 1rem;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tag-1 { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .tag-2 { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+    .tag-3 { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+    .tag-p { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+    .tag-wait { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .meta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>デジタルスフィア忘年会 抽選アプリ</h1>
+        <div class="subtitle">対象11名（宮野・不参加7名・矢澤除外）／総額10万円相当</div>
+      </div>
+      <div class="controls" style="margin:0;">
+        <button class="btn-secondary" id="undoBtn" type="button">1回戻す</button>
+        <button class="btn-secondary" id="copyBtn" type="button">結果コピー</button>
+        <button class="btn-danger" id="resetBtn" type="button">全リセット</button>
+      </div>
+    </header>
+
+    <div class="banner" id="banner"></div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="meta-row">
+          <span id="progressText">抽選済: 0 / 11</span>
+          <span id="roundText">次の抽選: 1回目</span>
+          <span id="firstPrizeLockText">1等解禁: 6回目〜</span>
+        </div>
+
+        <div class="stage">
+          <div class="prize-badge" id="stageBadge">READY</div>
+          <div class="winner-name" id="winnerName">抽選スタート</div>
+          <div class="winner-sub" id="winnerSub">ボタンを押して抽選を開始してください</div>
+        </div>
+
+        <div class="controls">
+          <button class="btn-primary" id="drawBtn" type="button">抽選する</button>
+        </div>
+
+        <div class="rules">
+          <div><strong>賞構成：</strong>1等 50,000円（1名）／2等 30,000円（1名）／3等 10,000円（1名）／参加賞 アマノフーズ フリーズドライギフト・当日現物（8名）</div>
+          <div><strong>制御ルール：</strong>高橋・谷川・森 大樹・森 康一郎は参加賞枠が空いている限り原則「参加賞」を優先。1〜5回目の抽選では「1等」を除外（6回目以降で解禁）。</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>抽選結果・対象者一覧</span>
+          <span style="font-size:0.8rem; color:var(--muted);" id="remPrizes">残枠: 1等1 / 2等1 / 3等1 / 参加8</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>氏名</th>
+              <th>結果</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ds_bonenkai_lottery_v1";
+
+    const MEMBERS = [
+      "高橋 浩二",
+      "西村 圭一朗",
+      "保坂 秀人",
+      "谷川 達哉",
+      "八島 敬一郎",
+      "森田 爽介",
+      "鳥井 麻由",
+      "北島 周",
+      "森 大樹",
+      "朴 建映",
+      "森 康一郎"
+    ];
+
+    const PRIORITY_PARTICIPATION = new Set([
+      "高橋 浩二",
+      "谷川 達哉",
+      "森 大樹",
+      "森 康一郎"
+    ]);
+
+    const INITIAL_PRIZES = [
+      { id: "1st", label: "1等（50,000円相当）", short: "1等", tagClass: "tag-1", count: 1 },
+      { id: "2nd", label: "2等（30,000円相当）", short: "2等", tagClass: "tag-2", count: 1 },
+      { id: "3rd", label: "3等（10,000円相当）", short: "3等", tagClass: "tag-3", count: 1 },
+      { id: "part", label: "参加賞（アマノフーズギフト）", short: "参加賞", tagClass: "tag-p", count: 8 }
+    ];
+
+    function defaultState() {
+      return {
+        history: [], // { round, member, prizeId }
+        lastBanner: ""
+      };
+    }
+
+    let state = loadState();
+    let isAnimating = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.history)) return defaultState();
+        return { history: parsed.history, lastBanner: "" };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ history: state.history }));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById("banner");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function getRemainingCounts() {
+      const counts = Object.fromEntries(INITIAL_PRIZES.map(p => [p.id, p.count]));
+      for (const h of state.history) {
+        if (counts[h.prizeId] > 0) counts[h.prizeId] -= 1;
+      }
+      return counts;
+    }
+
+    function getDrawnMembers() {
+      return new Set(state.history.map(h => h.member));
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function drawOne() {
+      const drawn = getDrawnMembers();
+      const remainingMembers = MEMBERS.filter(m => !drawn.has(m));
+      const remCounts = getRemainingCounts();
+      const nextRound = state.history.length + 1;
+
+      if (remainingMembers.length === 0) return null;
+
+      // 1〜5回目は1等を除外（ただし他に選べる賞がない場合の安全弁は残す）
+      const allowFirst = nextRound >= 6;
+      let availablePrizeIds = Object.entries(remCounts)
+        .filter(([id, cnt]) => cnt > 0 && (id !== "1st" || allowFirst))
+        .map(([id]) => id);
+
+      if (availablePrizeIds.length === 0) {
+        availablePrizeIds = Object.entries(remCounts)
+          .filter(([, cnt]) => cnt > 0)
+          .map(([id]) => id);
+      }
+
+      const chosenMember = pickRandom(remainingMembers);
+      let chosenPrizeId;
+
+      if (PRIORITY_PARTICIPATION.has(chosenMember) && remCounts["part"] > 0) {
+        chosenPrizeId = "part";
+      } else {
+        chosenPrizeId = pickRandom(availablePrizeIds);
+      }
+
+      return {
+        round: nextRound,
+        member: chosenMember,
+        prizeId: chosenPrizeId
+      };
+    }
+
+    function render() {
+      const drawnMap = new Map(state.history.map(h => [h.member, h]));
+      const remCounts = getRemainingCounts();
+      const round = state.history.length;
+      const nextRound = round + 1;
+
+      document.getElementById("progressText").textContent = `抽選済: ${round} / ${MEMBERS.length}`;
+      document.getElementById("roundText").textContent =
+        round >= MEMBERS.length ? "全抽選完了" : `次の抽選: ${nextRound}回目`;
+      document.getElementById("firstPrizeLockText").textContent =
+        nextRound >= 6 ? "1等解禁: 済" : `1等解禁: 6回目〜（あと${6 - nextRound}回）`;
+
+      document.getElementById("remPrizes").textContent =
+        `残枠: 1等${remCounts["1st"]} / 2等${remCounts["2nd"]} / 3等${remCounts["3rd"]} / 参加${remCounts["part"]}`;
+
+      const drawBtn = document.getElementById("drawBtn");
+      const undoBtn = document.getElementById("undoBtn");
+      drawBtn.disabled = isAnimating || round >= MEMBERS.length;
+      undoBtn.disabled = isAnimating || round === 0;
+
+      const latest = state.history[state.history.length - 1];
+      const badge = document.getElementById("stageBadge");
+      const nameEl = document.getElementById("winnerName");
+      const subEl = document.getElementById("winnerSub");
+
+      if (!isAnimating) {
+        if (latest) {
+          const prize = INITIAL_PRIZES.find(p => p.id === latest.prizeId);
+          badge.textContent = `${latest.round}回目当選`;
+          nameEl.textContent = latest.member;
+          subEl.textContent = prize ? prize.label : "";
+        } else {
+          badge.textContent = "READY";
+          nameEl.textContent = "抽選スタート";
+          subEl.textContent = "ボタンを押して抽選を開始してください";
+        }
+      }
+
+      const tbody = document.getElementById("resultBody");
+      tbody.innerHTML = "";
+      MEMBERS.forEach((member, idx) => {
+        const hit = drawnMap.get(member);
+        const prize = hit ? INITIAL_PRIZES.find(p => p.id === hit.prizeId) : null;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${member}</td>
+          <td>${
+            hit && prize
+              ? `<span class="tag ${prize.tagClass}">${prize.short}（${hit.round}回目）</span>`
+              : `<span class="tag tag-wait">未抽選</span>`
+          }</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("drawBtn").addEventListener("click", () => {
+      if (isAnimating || state.history.length >= MEMBERS.length) return;
+      isAnimating = true;
+      render();
+
+      const drawn = getDrawnMembers();
+      const pool = MEMBERS.filter(m => !drawn.has(m));
+      const badge = document.getElementById("stageBadge");
+      const nameEl = document.getElementById("winnerName");
+      const subEl = document.getElementById("winnerSub");
+
+      badge.textContent = "抽選中...";
+      subEl.textContent = "ルーレット回転中";
+
+      let ticks = 0;
+      const timer = setInterval(() => {
+        nameEl.textContent = pickRandom(pool);
+        ticks += 1;
+        if (ticks >= 12) {
+          clearInterval(timer);
+          const result = drawOne();
+          if (result) {
+            state.history.push(result);
+            saveState();
+          }
+          isAnimating = false;
+          render();
+        }
+      }, 65);
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (isAnimating || state.history.length === 0) return;
+      const removed = state.history.pop();
+      saveState();
+      render();
+      showBanner(`${removed.round}回目（${removed.member}）の抽選を取り消しました。`);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (isAnimating) return;
+      state = defaultState();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      render();
+      showBanner("全リセットを実行しました（抽選履歴・保存データを初期化）。");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const lines = state.history.map(h => {
+        const p = INITIAL_PRIZES.find(x => x.id === h.prizeId);
+        return `${h.round}回目: ${h.member} — ${p ? p.label : ""}`;
+      });
+      const text = lines.length ? lines.join("\n") : "まだ抽選結果はありません。";
+      try {
+        await navigator.clipboard.writeText(text);
+        showBanner("抽選結果をクリップボードにコピーしました。");
+      } catch {
+        showBanner("コピーに失敗しました。");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
